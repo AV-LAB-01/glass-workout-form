@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="mrbd-web-app-capable" content="yes">
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0985K3ZXDR"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-0985K3ZXDR');</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F97316">
+<meta name="description" content="Real-time AI workout form checker for Meta Ray-Ban smart glasses. Squat, deadlift, push-up, plank, lunge, curl with rep counting and HUD feedback.">
+<meta name="keywords" content="workout form,pose detection,AI fitness,smart glasses,Meta Ray-Ban,HUD,squat,deadlift,push-up">
+<meta name="author" content="AeternusVita">
+<meta property="og:title" content="Glass Workout Form — AI Pose Coach">
+<meta property="og:description" content="Real-time exercise form correction on your smart glasses HUD. 6 exercises, rep counter, and workout history.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aeternusvita.io/wearables/workout-form">
+<meta property="og:image" content="https://aeternusvita.io/wearables/workout-form/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Glass Workout Form — AI Pose Coach">
+<meta name="twitter:description" content="Real-time exercise form correction on your smart glasses HUD.">
+<meta name="twitter:image" content="https://aeternusvita.io/wearables/workout-form/og.png">
+<link rel="manifest" href="manifest.json">
+<title>Glass Workout Form — AI Pose Coach</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;min-height:360px;background:#000;color:#fff;font-family:system-ui,-apple-system,sans-serif;overflow:hidden;touch-action:manipulation}
+#app{position:relative;width:100%;height:100%;max-width:600px;margin:auto}
+.modal-box{max-height:90vh;overflow-y:auto}
+.feedback{max-width:calc(100% - 16px)}
+#overlay{transform:scaleX(-1)}
+.demo-controls{position:absolute;top:125px;left:8px;right:8px;z-index:20;display:flex;gap:8px;flex-wrap:wrap}
+.demo-controls button{padding:12px;border-radius:8px;border:0}
+.wellness-note{position:absolute;bottom:42px;left:8px;right:8px;text-align:center;font-size:10px;color:#ccc}
+#cam{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.35}
+#overlay{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.hud-panel{position:absolute;pointer-events:auto}
+/* Top bar */
+.top-bar{top:0;left:0;width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:linear-gradient(180deg,rgba(0,0,0,.7),transparent);z-index:10}
+.brand{font-size:13px;font-weight:700;color:#F97316;letter-spacing:.5px}
+.top-btns{display:flex;gap:6px}
+.icon-btn{background:rgba(255,255,255,.12);border:none;color:#fff;width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px}
+.icon-btn:active{background:rgba(255,255,255,.25)}
+/* Exercise selector */
+.ex-selector{top:44px;left:8px;right:8px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;z-index:10}
+.ex-selector::-webkit-scrollbar{display:none}
+.ex-chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#fff;padding:5px 10px;border-radius:20px;font-size:11px;cursor:pointer;white-space:nowrap;transition:.15s}
+.ex-chip.active{background:#F97316;color:#000;border-color:#F97316;font-weight:700}
+/* Feedback banner */
+.feedback{top:84px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.12);padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;text-align:center;min-width:180px;z-index:10}
+.feedback.good{color:#2ecc71;border-color:rgba(46,204,113,.4);background:rgba(46,204,113,.15)}
+.feedback.warn{color:#f1c40f;border-color:rgba(241,196,15,.4);background:rgba(241,196,15,.15)}
+.feedback.bad{color:#e74c3c;border-color:rgba(231,76,60,.4);background:rgba(231,76,60,.15)}
+/* Rep counter */
+.rep-counter{bottom:72px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;z-index:10}
+.rep-pill{background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.15);padding:6px 16px;border-radius:24px;font-size:13px;font-weight:700;color:#F97316}
+.rep-label{font-size:10px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.5px}
+/* Stats panel */
+.stats-panel{top:120px;right:8px;width:120px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px;z-index:10;display:none}
+.stats-panel.open{display:block}
+.stats-title{font-size:10px;text-transform:uppercase;color:rgba(255,255,255,.5);letter-spacing:.5px;margin-bottom:6px}
+.stat-row{display:flex;justify-content:space-between;font-size:11px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.stat-row:last-child{border-bottom:none}
+.stat-val{color:#F97316;font-weight:700}
+/* Bottom bar */
+.bottom-bar{bottom:0;left:0;width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent);z-index:10}
+.status-text{font-size:11px;color:rgba(255,255,255,.6)}
+.status-text span{color:#F97316}
+/* Modals */
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:100;flex-direction:column;padding:16px}
+.modal.open{display:flex}
+.modal-box{background:#111;border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:18px;width:100%;max-width:360px}
+.modal-title{font-size:15px;font-weight:700;margin-bottom:12px;color:#F97316}
+.modal-row{font-size:12px;margin-bottom:8px;color:rgba(255,255,255,.8)}
+.modal-row label{display:block;font-size:10px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.modal-input{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;padding:8px 10px;border-radius:8px;font-size:13px;margin-bottom:10px;outline:none}
+.modal-input:focus{border-color:#F97316}
+.modal-btn{width:100%;background:#F97316;color:#000;border:none;padding:10px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;margin-top:6px}
+.modal-btn.secondary{background:rgba(255,255,255,.1);color:#fff}
+.modal-close{position:absolute;top:10px;right:10px;background:none;border:none;color:rgba(255,255,255,.5);font-size:18px;cursor:pointer}
+.btn-row{display:flex;gap:8px}
+.btn-row .modal-btn{flex:1}
+/* History list */
+.history-list{max-height:160px;overflow-y:auto;margin-top:8px}
+.history-item{display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.history-item:last-child{border-bottom:none}
+/* Paywall */
+.paywall-price{font-size:28px;font-weight:800;color:#F97316;text-align:center;margin:8px 0}
+.paywall-price span{font-size:13px;font-weight:500;color:rgba(255,255,255,.6)}
+/* GDPR */
+.gdpr-bar{position:fixed;bottom:0;left:0;width:100%;background:#0a0a0a;border-top:1px solid rgba(255,255,255,.1);padding:8px 12px;display:none;align-items:center;justify-content:space-between;z-index:90;font-size:11px}
+.gdpr-bar.open{display:flex}
+.gdpr-bar a{color:#F97316;text-decoration:none}
+/* Start overlay */
+.start-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;text-align:center;padding:20px}
+.start-overlay.hidden{display:none}
+.start-overlay h1{font-size:22px;color:#F97316;margin-bottom:8px}
+.start-overlay p{font-size:12px;color:rgba(255,255,255,.6);margin-bottom:20px;max-width:280px;line-height:1.5}
+.start-btn{background:#F97316;color:#000;border:none;padding:12px 28px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
+.start-btn:disabled{opacity:.5;cursor:not-allowed}
+.loading-dots::after{content:'';animation:dots 1.2s infinite}
+@keyframes dots{0%{content:'.'}33%{content:'..'}66%{content:'...'}}
+/* Skeleton overlay points */
+.skeleton-line{stroke:rgba(0,212,170,.55);stroke-width:2;stroke-linecap:round}
+.skeleton-point{fill:#F97316}
+/* Promo */
+.promo{position:fixed;top:0;width:100%;background:#F9731622;padding:5px;text-align:center;font-size:10px;z-index:5}
+.promo a{color:#F97316;text-decoration:none}
+/* Accessibility */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="promo"><a href="https://aeternusvita.io/wearables">More AV Glass Apps →</a></div>
+  <video id="cam" autoplay playsinline muted></video>
+  <canvas id="overlay"></canvas>
+  <p class="wellness-note">Form feedback and counts are estimates for general wellness; not medical advice.</p>
+
+  <div class="hud-panel top-bar">
+    <div class="brand" id="brand">GLASS FORM</div>
+    <div class="top-btns">
+      <button class="icon-btn" id="btn-lang" title="Language">🌐</button>
+      <button class="icon-btn" id="btn-stats" title="History">📊</button>
+      <button class="icon-btn" id="btn-auth" title="Account">👤</button>
+    </div>
+  </div>
+
+  <div class="hud-panel ex-selector" id="ex-selector"></div>
+
+  <div class="hud-panel feedback" id="feedback">Start an exercise</div>
+
+  <div class="hud-panel stats-panel" id="stats-panel">
+    <div class="stats-title" id="stats-title">Workout History</div>
+    <div id="stats-content"></div>
+    <div class="stats-title" style="margin-top:10px" id="today-title">Today</div>
+    <div class="stat-row"><span id="lbl-today-reps">Reps</span><span class="stat-val" id="today-reps">0</span></div>
+    <div class="stat-row"><span id="lbl-today-sets">Sets</span><span class="stat-val" id="today-sets">0</span></div>
+    <div class="stat-row"><span id="lbl-today-time">Time</span><span class="stat-val" id="today-time">0m</span></div>
+    <div class="stat-row"><span id="lbl-total-workouts">Workouts</span><span class="stat-val" id="total-workouts">0</span></div>
+    <button class="modal-btn secondary" style="margin-top:8px;font-size:11px;padding:6px" id="btn-clear-history">Clear</button>
+  </div>
+
+  <div class="hud-panel rep-counter" id="rep-counter">
+    <div class="rep-pill" id="rep-pill">0</div>
+    <div class="rep-label" id="rep-label">REPS</div>
+  </div>
+
+  <div class="hud-panel bottom-bar">
+    <div class="status-text" id="status-text">Loading AI model<span>.</span></div>
+    <div class="status-text" id="version-text">v3.0</div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal" id="auth-modal">
+    <div class="modal-box">
+      <div class="modal-title" id="auth-title">Account</div>
+      <div id="auth-guest">
+        <div class="modal-row" id="auth-desc">Sign in to sync workouts across devices.</div>
+        <input class="modal-input" type="email" id="auth-email" placeholder="Email">
+        <input class="modal-input" type="password" id="auth-pass" placeholder="Password">
+        <button class="modal-btn" id="btn-login">Sign In</button>
+        <button class="modal-btn secondary" id="btn-signup">Create Account</button>
+      </div>
+      <div id="auth-user" style="display:none">
+        <div class="modal-row"><label>Email</label><span id="user-email">—</span></div>
+        <div class="modal-row"><label>Plan</label><span id="user-plan">Free</span></div>
+        <div class="modal-row"><label>Workouts Left</label><span id="user-left">3</span></div>
+        <button class="modal-btn secondary" id="btn-logout">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paywall Modal -->
+  <div class="modal" id="paywall-modal">
+    <div class="modal-box" style="text-align:center">
+      <div class="modal-title" id="paywall-title">Unlock Unlimited Workouts</div>
+      <div class="paywall-price" id="paywall-price">$0.99<span>/mo</span></div>
+      <div class="modal-row" id="paywall-desc">You have used your 3 free workouts. Upgrade for unlimited AI form coaching.</div>
+      <button class="modal-btn" id="btn-stripe">Upgrade Now</button>
+      <button class="modal-btn secondary" id="btn-paywall-close">Maybe Later</button>
+    </div>
+  </div>
+
+  <!-- Lang Modal -->
+  <div class="modal" id="lang-modal">
+    <div class="modal-box">
+      <div class="modal-title" id="lang-title">Language</div>
+      <div id="lang-list"></div>
+    </div>
+  </div>
+
+  <!-- Legal Modal -->
+  <div class="modal" id="legal-modal">
+    <div class="modal-box" style="max-height:420px;overflow-y:auto">
+      <div class="modal-title">Legal & Privacy</div>
+      <div class="modal-row" style="font-size:11px;line-height:1.6">
+        <strong>Privacy Policy</strong><br>
+        Glass Workout Form processes pose data locally on your device. No video or biometric data is uploaded to our servers. We store workout statistics (reps, exercises, timestamps) in localStorage and optionally sync to your account.<br><br>
+        <strong>Terms of Service</strong><br>
+        This app provides form feedback for informational purposes only. Always consult a certified trainer before starting a new exercise program. Use at your own risk.<br><br>
+        <strong>GDPR</strong><br>
+        You have the right to access, rectify, and erase your data. Use "Clear History" to delete local records. Contact: privacy@aeternusvita.io<br><br>
+        <strong>Cookies</strong><br>
+        We use essential cookies for auth and analytics. No third-party marketing cookies.
+      </div>
+      <button class="modal-btn secondary" id="btn-legal-close" style="margin-top:10px">Close</button>
+    </div>
+  </div>
+
+  <!-- Start Overlay -->
+  <div class="start-overlay" id="start-overlay">
+    <h1 id="start-title">GLASS WORKOUT FORM</h1>
+    <p id="start-desc">AI-powered pose detection for real-time form correction on your smart glasses HUD. Select an exercise and start moving.</p>
+    <button class="start-btn" id="btn-start">Enable Camera</button>
+    <p style="margin-top:14px;font-size:10px;color:rgba(255,255,255,.4);max-width:260px" id="start-legal">By continuing, you agree to our <a href="#" style="color:#F97316" id="link-legal">Terms & Privacy Policy</a>.</p>
+  </div>
+
+  <!-- GDPR Bar -->
+  <div class="gdpr-bar" id="gdpr-bar">
+    <span>We use cookies for essential functionality and analytics.</span>
+    <a href="#" id="gdpr-accept">Accept</a>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.15.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js"></script>
+<script src="sound-cues.js"></script>
+<script>
+(()=>{
+'use strict';
+
+/* ============ i18n ============ */
+const I18N={
+  en:{
+    brand:'GLASS FORM',startTitle:'GLASS WORKOUT FORM',startDesc:'AI-powered pose detection for real-time form correction on your smart glasses HUD. Select an exercise and start moving.',
+    startBtn:'Enable Camera',startLegal:'By continuing, you agree to our Terms & Privacy Policy.',
+    reps:'REPS',sets:'SETS',time:'TIME',workouts:'WORKOUTS',today:'Today',history:'Workout History',
+    clear:'Clear',account:'Account',signIn:'Sign In',signUp:'Create Account',signOut:'Sign Out',
+    email:'Email',password:'Password',plan:'Plan',left:'Workouts Left',free:'Free',pro:'Pro',
+    paywallTitle:'Unlock Unlimited Workouts',paywallPrice:'$0.99',paywallDesc:'You have used your 3 free workouts. Upgrade for unlimited AI form coaching.',
+    upgrade:'Upgrade Now',later:'Maybe Later',langTitle:'Language',
+    authDesc:'Sign in to sync workouts across devices.',
+    squat:'Squat',deadlift:'Deadlift',pushup:'Push-up',plank:'Plank',lunge:'Lunge',curl:'Curl',
+    feedbackStart:'Start an exercise',loading:'Loading AI model',
+    formGood:'Good form',formWarn:'Adjust position',formBad:'Fix your form',
+    kneeAngle:'Knee angle',hipAngle:'Hip angle',backAngle:'Back angle',elbowAngle:'Elbow angle',shoulderAngle:'Shoulder angle',
+    tipSquat:'Keep knees over toes, chest up',tipDeadlift:'Keep back flat, bar close',tipPushup:'Elbows ~45°, core tight',
+    tipPlank:'Hips level, no sagging',tipLunge:'Front knee over ankle',tipCurl:'Elbows fixed, no swinging',
+    statusStand:'Stand',statusDescent:'Down',statusBottom:'Hold',statusAscent:'Up',statusHold:'Hold',
+    repCounted:'Rep!',setDone:'Set complete',rest:'Rest',
+    legalTerms:'Legal & Privacy',legalClose:'Close',
+    gdpr:'We use cookies for essential functionality and analytics.',gdprAccept:'Accept'
+  },
+  es:{
+    brand:'GLASS FORM',startTitle:'GLASS WORKOUT FORM',startDesc:'Detección de pose con IA para corrección de forma en tiempo real en tu HUD de gafas inteligentes.',
+    startBtn:'Activar Cámara',startLegal:'Al continuar, aceptas nuestros Términos y Política de Privacidad.',
+    reps:'REPS',sets:'SERIES',time:'TIEMPO',workouts:'ENTRENOS',today:'Hoy',history:'Historial',
+    clear:'Borrar',account:'Cuenta',signIn:'Iniciar Sesión',signUp:'Crear Cuenta',signOut:'Cerrar Sesión',
+    email:'Correo',password:'Contraseña',plan:'Plan',left:'Entrenos rest.',free:'Gratis',pro:'Pro',
+    paywallTitle:'Desbloquea Entrenos Ilimitados',paywallPrice:'$0.99',paywallDesc:'Has usado tus 3 entrenos gratis. Actualiza para coaching ilimitado.',
+    upgrade:'Actualizar',later:'Más tarde',langTitle:'Idioma',
+    authDesc:'Inicia sesión para sincronizar entrenos entre dispositivos.',
+    squat:'Sentadilla',deadlift:'Peso muerto',pushup:'Flexión',plank:'Plancha',lunge:'Zancada',curl:'Curl',
+    feedbackStart:'Inicia un ejercicio',loading:'Cargando modelo IA',
+    formGood:'Buena forma',formWarn:'Ajusta posición',formBad:'Corrige forma',
+    kneeAngle:'Ángulo rodilla',hipAngle:'Ángulo cadera',backAngle:'Ángulo espalda',elbowAngle:'Ángulo codo',shoulderAngle:'Ángulo hombro',
+    tipSquat:'Rodillas sobre pies, pecho arriba',tipDeadlift:'Espalda plana, barra cerca',tipPushup:'Codos ~45°, core firme',
+    tipPlank:'Caderas niveladas',tipLunge:'Rodilla sobre tobillo',tipCurl:'Codos fijos',
+    statusStand:'Arriba',statusDescent:'Abajo',statusBottom:'Abajo',statusAscent:'Arriba',statusHold:'Mantén',
+    repCounted:'¡Rep!',setDone:'Serie completa',rest:'Descanso',
+    legalTerms:'Legal y Privacidad',legalClose:'Cerrar',
+    gdpr:'Usamos cookies esenciales y de análisis.',gdprAccept:'Aceptar'
+  },
+  fr:{
+    brand:'GLASS FORM',startTitle:'GLASS WORKOUT FORM',startDesc:'Détection de pose IA pour la correction en temps réel sur votre HUD lunettes connectées.',
+    startBtn:'Activer Caméra',startLegal:'En continuant, vous acceptez nos Conditions et Politique de confidentialité.',
+    reps:'REPS',sets:'SÉRIES',time:'TEMPS',workouts:'SEANCES',today:'Aujourd\'hui',history:'Historique',
+    clear:'Effacer',account:'Compte',signIn:'Connexion',signUp:'Créer un compte',signOut:'Déconnexion',
+    email:'Email',password:'Mot de passe',plan:'Plan',left:'Séances rest.',free:'Gratuit',pro:'Pro',
+    paywallTitle:'Débloquez illimité',paywallPrice:'0.99€',paywallDesc:'Vous avez utilisé vos 3 séances gratuites. Passez Pro.',
+    upgrade:'Passer Pro',later:'Plus tard',langTitle:'Langue',
+    authDesc:'Connectez-vous pour synchroniser vos séances.',
+    squat:'Squat',deadlift:'Soulevé de terre',pushup:'Pompe',plank:'Planche',lunge:'Fente',curl:'Curl',
+    feedbackStart:'Lancez un exercice',loading:'Chargement IA',
+    formGood:'Bonne forme',formWarn:'Ajustez',formBad:'Corrigez',
+    kneeAngle:'Angle genou',hipAngle:'Angle hanche',backAngle:'Angle dos',elbowAngle:'Angle coude',shoulderAngle:'Angle épaule',
+    tipSquat:'Genoux au-dessus des pieds',tipDeadlift:'Dos plat, barre proche',tipPushup:'Coudes ~45°',
+    tipPlank:'Hanches alignées',tipLunge:'Genou avant sur cheville',tipCurl:'Coudes fixes',
+    statusStand:'Debout',statusDescent:'Descente',statusBottom:'Bas',statusAscent:'Montée',statusHold:'Maintien',
+    repCounted:'Rép !',setDone:'Série terminée',rest:'Repos',
+    legalTerms:'Mentions légales',legalClose:'Fermer',
+    gdpr:'Nous utilisons des cookies essentiels.',gdprAccept:'Accepter'
+  },
+  de:{
+    brand:'GLASS FORM',startTitle:'GLASS WORKOUT FORM',startDesc:'KI-Poseerkennung für Echtzeit-Formkorrektur auf deiner Smart-Glasses-HUD.',
+    startBtn:'Kamera aktivieren',startLegal:'Mit dem Fortfahren stimmst du unseren AGB und Datenschutz zu.',
+    reps:'WIED.',sets:'SÄTZE',time:'ZEIT',workouts:'WORKOUTS',today:'Heute',history:'Verlauf',
+    clear:'Löschen',account:'Konto',signIn:'Anmelden',signUp:'Konto erstellen',signOut:'Abmelden',
+    email:'E-Mail',password:'Passwort',plan:'Plan',left:'Workouts übrig',free:'Kostenlos',pro:'Pro',
+    paywallTitle:'Unbegrenzt freischalten',paywallPrice:'0.99€',paywallDesc:'Du hast deine 3 Gratis-Workouts genutzt. Upgrade für unbegrenztes Coaching.',
+    upgrade:'Jetzt upgraden',later:'Später',langTitle:'Sprache',
+    authDesc:'Melde dich an, um Workouts zu synchronisieren.',
+    squat:'Kniebeuge',deadlift:'Kreuzheben',pushup:'Liegestütz',plank:'Plank',lunge:'Ausfallschritt',curl:'Curl',
+    feedbackStart:'Übung starten',loading:'KI-Modell laden',
+    formGood:'Gute Form',formWarn:'Position anpassen',formBad:'Form korrigieren',
+    kneeAngle:'Knie-Winkel',hipAngle:'Hüft-Winkel',backAngle:'Rücken-Winkel',elbowAngle:'Ellbogen-Winkel',shoulderAngle:'Schulter-Winkel',
+    tipSquat:'Knie über Zehen, Brust raus',tipDeadlift:'Rücken gerade, Stange nah',tipPushup:'Ellbogen ~45°',
+    tipPlank:'Hüften gerade',tipLunge:'Vorderes Knie über Knöchel',tipCurl:'Ellbogen fix',
+    statusStand:'Oben',statusDescent:'Runter',statusBottom:'Unten',statusAscent:'Hoch',statusHold:'Halten',
+    repCounted:'Wdh!',setDone:'Satz fertig',rest:'Pause',
+    legalTerms:'Rechtliches',legalClose:'Schließen',
+    gdpr:'Wir nutzen essentielle Cookies.',gdprAccept:'Akzeptieren'
+  },
+  it:{
+    brand:'GLASS FORM',startTitle:'GLASS WORKOUT FORM',startDesc:'Rilevamento posa AI per correzione forma in tempo reale sul tuo HUD.',
+    startBtn:'Attiva Fotocamera',startLegal:'Continuando accetti i Termini e l\'Informativa sulla privacy.',
+    reps:'REP',sets:'SERIE',time:'TEMPO',workouts:'ALLENAM.',today:'Oggi',history:'Cronologia',
+    clear:'Cancella',account:'Account',signIn:'Accedi',signUp:'Crea account',signOut:'Esci',
+    email:'Email',password:'Password',plan:'Piano',left:'Allenam. rim.',free:'Gratis',pro:'Pro',
+    paywallTitle:'Sblocca illimitato',paywallPrice:'0.99€',paywallDesc:'Hai usato i 3 allenamenti gratis. Passa a Pro.',
+    upgrade:'Passa Pro',later:'Più tardi',langTitle:'Lingua',
+    authDesc:'Accedi per sincronizzare gli allenamenti.',
+    squat:'Squat',deadlift:'Stacco',pushup:'Flessione',plank:'Plank',lunge:'Affondo',curl:'Curl',
+    feedbackStart:'Inizia esercizio',loading:'Caricamento AI',
+    formGood:'Buona forma',formWarn:'Aggiusta',formBad:'Correggi',
+    kneeAngle:'Angolo ginocchio',hipAngle:'Angolo anca',backAngle:'Angolo schiena',elbowAngle:'Angolo gomito',shoulderAngle:'Angolo spalla',
+    tipSquat:'Ginocchia sopra i piedi',tipDeadlift:'Schiena piatta',tipPushup:'Gomiti ~45°',
+    tipPlank:'Anche allineate',tipLunge:'Ginocchio sopra caviglia',tipCurl:'Gomiti fermi',
+    statusStand:'Su',statusDescent:'Giù',statusBottom:'Giù',statusAscent:'Su',statusHold:'Tieni',
+    repCounted:'Rep!',setDone:'Serie completa',rest:'Riposo',
+    legalTerms:'Legale e Privacy',legalClose:'Chiudi',
+    gdpr:'Usiamo cookie essenziali.',gdprAccept:'Accetta'
+  },
+  pt:{
+    brand:'GLASS FORM',startTitle:'GLASS WORKOUT FORM',startDesc:'Detecção de pose com IA para correção de forma em tempo real no seu HUD.',
+    startBtn:'Ativar Câmera',startLegal:'Ao continuar, você aceita nossos Termos e Política de Privacidade.',
+    reps:'REPS',sets:'SÉRIES',time:'TEMPO',workouts:'TREINOS',today:'Hoje',history:'Histórico',
+    clear:'Limpar',account:'Conta',signIn:'Entrar',signUp:'Criar conta',signOut:'Sair',
+    email:'Email',password:'Senha',plan:'Plano',left:'Treinos rest.',free:'Grátis',pro:'Pro',
+    paywallTitle:'Desbloqueie ilimitado',paywallPrice:'$0.99',paywallDesc:'Você usou seus 3 treinos grátis. Faça upgrade.',
+    upgrade:'Fazer Upgrade',later:'Depois',langTitle:'Idioma',
+    authDesc:'Entre para sincronizar treinos entre dispositivos.',
+    squat:'Agachamento',deadlift:'Levantamento',pushup:'Flexão',plank:'Prancha',lunge:'Afundo',curl:'Rosca',
+    feedbackStart:'Inicie um exercício',loading:'Carregando modelo IA',
+    formGood:'Boa forma',formWarn:'Ajuste',formBad:'Corrija',
+    kneeAngle:'Ângulo joelho',hipAngle:'Ângulo quadril',backAngle:'Ângulo costas',elbowAngle:'Ângulo cotovelo',shoulderAngle:'Ângulo ombro',
+    tipSquat:'Joelhos sobre os pés',tipDeadlift:'Costas retas',tipPushup:'Cotovelos ~45°',
+    tipPlank:'Quadril alinhado',tipLunge:'Joelho sobre tornozelo',tipCurl:'Cotovelos fixos',
+    statusStand:'Em pé',statusDescent:'Descendo',statusBottom:'Baixo',statusAscent:'Subindo',statusHold:'Segure',
+    repCounted:'Rep!',setDone:'Série completa',rest:'Descanso',
+    legalTerms:'Legal e Privacidade',legalClose:'Fechar',
+    gdpr:'Usamos cookies essenciais.',gdprAccept:'Aceitar'
+  },
+  zh:{
+    brand:'GLASS FORM',startTitle:'GLASS 健身姿势',startDesc:'AI 实时姿势检测与纠正，专为智能眼镜 HUD 设计。',
+    startBtn:'开启摄像头',startLegal:'继续即表示您同意我们的条款和隐私政策。',
+    reps:'次数',sets:'组数',time:'时间',workouts:'训练',today:'今日',history:'历史记录',
+    clear:'清除',account:'账户',signIn:'登录',signUp:'注册',signOut:'退出',
+    email:'邮箱',password:'密码',plan:'套餐',left:'剩余训练',free:'免费',pro:'专业版',
+    paywallTitle:'解锁无限训练',paywallPrice:'¥6.99',paywallDesc:'您已用完 3 次免费训练。升级以解锁无限 AI 指导。',
+    upgrade:'立即升级',later:'稍后再说',langTitle:'语言',
+    authDesc:'登录以跨设备同步训练记录。',
+    squat:'深蹲',deadlift:'硬拉',pushup:'俯卧撑',plank:'平板支撑',lunge:'弓步蹲',curl:'弯举',
+    feedbackStart:'选择并开始运动',loading:'加载 AI 模型',
+    formGood:'姿势良好',formWarn:'调整姿势',formBad:'纠正姿势',
+    kneeAngle:'膝盖角度',hipAngle:'髋部角度',backAngle:'背部角度',elbowAngle:'肘部角度',shoulderAngle:'肩部角度',
+    tipSquat:'膝盖对准脚尖，挺胸',tipDeadlift:'背部平直，杠铃贴近',tipPushup:'肘部约45°，核心收紧',
+    tipPlank:'髋部持平，不塌腰',tipLunge:'前膝对准脚踝',tipCurl:'肘部固定，不晃动',
+    statusStand:'站立',statusDescent:'下降',statusBottom:'底部',statusAscent:'上升',statusHold:'保持',
+    repCounted:'完成!',setDone:'组完成',rest:'休息',
+    legalTerms:'法律与隐私',legalClose:'关闭',
+    gdpr:'我们使用必要的 Cookie。',gdprAccept:'接受'
+  },
+  ja:{
+    brand:'GLASS FORM',startTitle:'GLASS ワークアウトフォーム',startDesc:'スマートグラスHUD向けAIポーズ検出によるリアルタイムフォーム矯正。',
+    startBtn:'カメラを有効化',startLegal:'続行することで、利用規約とプライバシーポリシーに同意します。',
+    reps:'回数',sets:'セット',time:'時間',workouts:'トレーニング',today:'今日',history:'履歴',
+    clear:'クリア',account:'アカウント',signIn:'ログイン',signUp:'新規登録',signOut:'ログアウト',
+    email:'メール',password:'パスワード',plan:'プラン',left:'残り回数',free:'無料',pro:'Pro',
+    paywallTitle:'無制限を解除',paywallPrice:'¥150',paywallDesc:'3回の無料トレーニングを使用しました。アップグレードして無制限に。',
+    upgrade:'アップグレード',later:'後で',langTitle:'言語',
+    authDesc:'デバイス間でトレーニングを同期するにはログインしてください。',
+    squat:'スクワット',deadlift:'デッドリフト',pushup:'プッシュアップ',plank:'プランク',lunge:'ランジ',curl:'カール',
+    feedbackStart:'エクササイズを開始',loading:'AIモデルを読み込み中',
+    formGood:'良いフォーム',formWarn:'調整してください',formBad:'フォームを修正',
+    kneeAngle:'膝角度',hipAngle:'股関節角度',backAngle:'背中角度',elbowAngle:'肘角度',shoulderAngle:'肩角度',
+    tipSquat:'膝はつま先の上、胸を張る',tipDeadlift:'背中をまっすぐに',tipPushup:'肘は約45°',
+    tipPlank:'腰を落とさない',tipLunge:'前膝は足首の上',tipCurl:'肘を固定',
+    statusStand:'起立',statusDescent:'下降',statusBottom:'底',statusAscent:'上昇',statusHold:'保持',
+    repCounted:'完了!',setDone:'セット完了',rest:'休憩',
+    legalTerms:'法的事項とプライバシー',legalClose:'閉じる',
+    gdpr:'必要なCookieを使用しています。',gdprAccept:'同意'
+  },
+  ko:{
+    brand:'GLASS FORM',startTitle:'GLASS 운동 자세',startDesc:'스마트 글래스 HUD용 AI 포즈 감지 실시간 자세 교정.',
+    startBtn:'카메라 켜기',startLegal:'계속하면 이용약관 및 개인정보처리방침에 동의하게 됩니다.',
+    reps:'횟수',sets:'세트',time:'시간',workouts:'운동',today:'오늘',history:'기록',
+    clear:'삭제',account:'계정',signIn:'로그인',signUp:'회원가입',signOut:'로그아웃',
+    email:'이메일',password:'비밀번호',plan:'플랜',left:'남은 횟수',free:'무료',pro:'Pro',
+    paywallTitle:'무제한 잠금 해제',paywallPrice:'₩1,200',paywallDesc:'3회 무료 운동을 모두 사용했습니다. 업그레이드하세요.',
+    upgrade:'업그레이드',later:'나중에',langTitle:'언어',
+    authDesc:'기기 간 운동 기록을 동기화하려면 로그인하세요.',
+    squat:'스쿼트',deadlift:'데드리프트',pushup:'푸쉬업',plank:'플랭크',lunge:'런지',curl:'컬',
+    feedbackStart:'운동을 시작하세요',loading:'AI 모델 로딩 중',
+    formGood:'좋은 자세',formWarn:'자세 조정',formBad:'자세 교정',
+    kneeAngle:'무릎 각도',hipAngle:'엉덩이 각도',backAngle:'등 각도',elbowAngle:'팔꿈치 각도',shoulderAngle:'어깨 각도',
+    tipSquat:'무릎은 발끝 위, 가슴 펴기',tipDeadlift:'등을 평평하게',tipPushup:'팔꿈치 약 45°',
+    tipPlank:'엉덩이 내려가지 않기',tipLunge:'앞무릎은 발목 위',tipCurl:'팔꿈치 고정',
+    statusStand:'서기',statusDescent:'하강',statusBottom:'하단',statusAscent:'상승',statusHold:'유지',
+    repCounted:'완료!',setDone:'세트 완료',rest:'휴식',
+    legalTerms:'법률 및 개인정보',legalClose:'닫기',
+    gdpr:'필수 쿠키를 사용합니다.',gdprAccept:'동의'
+  },
+  ar:{
+    brand:'GLASS FORM',startTitle:'GLASS نموذج التمرين',startDesc:'كشف الوضعية بالذكاء الاصطناعي لتصحيح الشكل في الوقت الفعلي على نظارتك الذكية.',
+    startBtn:'تفعيل الكاميرا',startLegal:'بالاستمرار، فإنك توافق على الشروط وسياسة الخصوصية.',
+    reps:'التكرارات',sets:'المجموعات',time:'الوقت',workouts:'التمرينات',today:'اليوم',history:'السجل',
+    clear:'مسح',account:'الحساب',signIn:'تسجيل الدخول',signUp:'إنشاء حساب',signOut:'تسجيل الخروج',
+    email:'البريد',password:'كلمة المرور',plan:'الخطة',left:'التمرينات المتبقية',free:'مجاني',pro:'Pro',
+    paywallTitle:'فتح غير محدود',paywallPrice:'$0.99',paywallDesc:'لقد استخدمت تمريناتك المجانية الثلاث. قم بالترقية.',
+    upgrade:'الترقية الآن',later:'لاحقاً',langTitle:'اللغة',
+    authDesc:'سجّل الدخول لمزامنة التمرينات عبر الأجهزة.',
+    squat:'القرفصاء',deadlift:'الرفعة الميتة',pushup:'الضغط',plank:'اللوح',lunge:'الخطوة',curl:'الكيرل',
+    feedbackStart:'ابدأ تمريناً',loading:'جاري تحميل نموذج الذكاء الاصطناعي',
+    formGood:'شكل جيد',formWarn:'عدّل الوضع',formBad:'صحّح الشكل',
+    kneeAngle:'زاوية الركبة',hipAngle:'زاوية الورك',backAngle:'زاوية الظهر',elbowAngle:'زاوية الكوع',shoulderAngle:'زاوية الكتف',
+    tipSquat:'الركبة فوق الأصابع، الصدر مرتفع',tipDeadlift:'ظهر مستوٍ',tipPushup:'الكوعان ~45°',
+    tipPlank:'الورك مستوٍ',tipLunge:'الركبة الأمامية فوق الكاحل',tipCurl:'ثبّت الكوعين',
+    statusStand:'وقوف',statusDescent:'نزول',statusBottom:'أسفل',statusAscent:'صعود',statusHold:'استمر',
+    repCounted:'تكرارة!',setDone:'المجموعة انتهت',rest:'راحة',
+    legalTerms:'قانوني والخصوصية',legalClose:'إغلاق',
+    gdpr:'نستخدم ملفات تعريف الارتباط الأساسية.',gdprAccept:'موافق'
+  }
+};
+const LANGS=[{code:'en',name:'English'},{code:'es',name:'Español'},{code:'fr',name:'Français'},{code:'de',name:'Deutsch'},{code:'it',name:'Italiano'},{code:'pt',name:'Português'},{code:'zh',name:'中文'},{code:'ja',name:'日本語'},{code:'ko',name:'한국어'},{code:'ar',name:'العربية'}];
+
+let locale='en';
+function t(k){return I18N[locale]?.[k]??I18N.en[k]??k}
+function setLocale(code){locale=code;storage.setItem('gwf_locale',code);document.documentElement.lang=code;renderUI()}
+function renderUI(){
+  document.getElementById('brand').textContent=t('brand');
+  document.getElementById('start-title').textContent=t('startTitle');
+  document.getElementById('start-desc').textContent=t('startDesc');
+  document.getElementById('btn-start').textContent=t('startBtn');
+  document.getElementById('start-legal').innerHTML=t('startLegal').replace('Terms & Privacy Policy','<a href="#" style="color:#F97316" id="link-legal">Terms & Privacy Policy</a>');
+  document.getElementById('rep-label').textContent=t('reps');
+  document.getElementById('stats-title').textContent=t('history');
+  document.getElementById('today-title').textContent=t('today');
+  document.getElementById('lbl-today-reps').textContent=t('reps');
+  document.getElementById('lbl-today-sets').textContent=t('sets');
+  document.getElementById('lbl-today-time').textContent=t('time');
+  document.getElementById('lbl-total-workouts').textContent=t('workouts');
+  document.getElementById('btn-clear-history').textContent=t('clear');
+  document.getElementById('auth-title').textContent=t('account');
+  document.getElementById('auth-desc').textContent=t('authDesc');
+  document.getElementById('auth-email').placeholder=t('email');
+  document.getElementById('auth-pass').placeholder=t('password');
+  document.getElementById('btn-login').textContent=t('signIn');
+  document.getElementById('btn-signup').textContent=t('signUp');
+  document.getElementById('btn-logout').textContent=t('signOut');
+  document.getElementById('paywall-title').textContent=t('paywallTitle');
+  document.getElementById('paywall-price').innerHTML=t('paywallPrice')+'<span>/mo</span>';
+  document.getElementById('paywall-desc').textContent=t('paywallDesc');
+  document.getElementById('btn-stripe').textContent=t('upgrade');
+  document.getElementById('btn-paywall-close').textContent=t('later');
+  document.getElementById('lang-title').textContent=t('langTitle');
+  document.getElementById('legal-modal').querySelector('.modal-title').textContent=t('legalTerms');
+  document.getElementById('btn-legal-close').textContent=t('legalClose');
+  document.getElementById('gdpr-bar').querySelector('span').textContent=t('gdpr');
+  document.getElementById('gdpr-accept').textContent=t('gdprAccept');
+  renderExSelector(); renderLangList(); renderFeedback(); renderStats();
+}
+function renderExSelector(){
+  const wrap=document.getElementById('ex-selector');
+  wrap.innerHTML='';
+  const keys=['squat','deadlift','pushup','plank','lunge','curl'];
+  keys.forEach(k=>{
+    const chip=document.createElement('button');
+    chip.className='ex-chip'+(state.exercise===k?' active':'');
+    chip.textContent=t(k);
+    chip.onclick=()=>{setExercise(k)};
+    wrap.appendChild(chip);
+  });
+}
+function renderLangList(){
+  const wrap=document.getElementById('lang-list');
+  wrap.innerHTML='';
+  LANGS.forEach(l=>{
+    const row=document.createElement('div');
+    row.className='history-item';
+    row.style.cursor='pointer';
+    row.innerHTML='<span>'+l.name+'</span>'+(locale===l.code?'<span style="color:#F97316">✓</span>':'');
+    row.onclick=()=>{setLocale(l.code);toggleModal('lang-modal',false)};
+    wrap.appendChild(row);
+  });
+}
+
+/* ============ State ============ */
+// Storage can be unavailable in private browsing or file previews.
+const memoryStorage=new Map();
+const storage={getItem(k){try{return localStorage.getItem(k)}catch(e){return memoryStorage.get(k)??null}},setItem(k,v){memoryStorage.set(k,v);try{localStorage.setItem(k,v)}catch(e){}},removeItem(k){memoryStorage.delete(k);try{localStorage.removeItem(k)}catch(e){}}};
+const isDemo=window.WORKOUT_DEMO===true;
+const state={
+  exercise:'squat',model:null,detector:null,camReady:false,
+  reps:0,sets:0,status:'idle',startTime:null,repState:'ready',
+  workoutActive:false,angleCache:{},todayStart:null,
+  user:null,plan:'free',workoutsLeft:3,
+  statsOpen:false,showSkeleton:true
+};
+const EXERCISES={
+  squat:{
+    keypoints:['left_hip','left_knee','left_ankle','right_hip','right_knee','right_ankle','left_shoulder','right_shoulder'],
+    angles:[{name:'kneeAngle',pts:['left_hip','left_knee','left_ankle'],ideal:[90,110],side:'left'},
+            {name:'hipAngle',pts:['left_shoulder','left_hip','left_knee'],ideal:[80,100],side:'left'},
+            {name:'backAngle',pts:['left_shoulder','left_hip','left_knee'],ideal:[45,70],side:'left',derived:true}],
+    thresholds:{top:160,bottom:110},
+    tip:'tipSquat'
+  },
+  deadlift:{
+    keypoints:['left_shoulder','left_hip','left_knee','left_ankle','right_shoulder','right_hip','right_knee','right_ankle'],
+    angles:[{name:'hipAngle',pts:['left_shoulder','left_hip','left_knee'],ideal:[80,110],side:'left'},
+            {name:'kneeAngle',pts:['left_hip','left_knee','left_ankle'],ideal:[130,160],side:'left'},
+            {name:'backAngle',pts:['left_shoulder','left_hip','left_knee'],ideal:[30,55],side:'left',derived:true}],
+    thresholds:{top:160,bottom:120},
+    tip:'tipDeadlift'
+  },
+  pushup:{
+    keypoints:['left_shoulder','left_elbow','left_wrist','right_shoulder','right_elbow','right_wrist','left_hip','right_hip'],
+    angles:[{name:'elbowAngle',pts:['left_shoulder','left_elbow','left_wrist'],ideal:[45,90],side:'left'},
+            {name:'hipAngle',pts:['left_shoulder','left_hip','left_ankle'],ideal:[160,180],side:'left'}],
+    thresholds:{top:160,bottom:90},
+    tip:'tipPushup'
+  },
+  plank:{
+    keypoints:['left_shoulder','left_hip','left_ankle','right_shoulder','right_hip','right_ankle','left_elbow','right_elbow'],
+    angles:[{name:'hipAngle',pts:['left_shoulder','left_hip','left_ankle'],ideal:[170,180],side:'left'},
+            {name:'shoulderAngle',pts:['left_hip','left_shoulder','left_elbow'],ideal:[80,110],side:'left'}],
+    thresholds:{hold:true},
+    tip:'tipPlank'
+  },
+  lunge:{
+    keypoints:['left_hip','left_knee','left_ankle','right_hip','right_knee','right_ankle'],
+    angles:[{name:'kneeAngle',pts:['left_hip','left_knee','left_ankle'],ideal:[90,110],side:'left'},
+            {name:'hipAngle',pts:['right_shoulder','right_hip','right_knee'],ideal:[80,100],side:'right'}],
+    thresholds:{top:160,bottom:110},
+    tip:'tipLunge'
+  },
+  curl:{
+    keypoints:['left_shoulder','left_elbow','left_wrist','right_shoulder','right_elbow','right_wrist'],
+    angles:[{name:'elbowAngle',pts:['left_shoulder','left_elbow','left_wrist'],ideal:[30,90],side:'left'},
+            {name:'shoulderAngle',pts:['left_hip','left_shoulder','left_elbow'],ideal:[80,100],side:'left'}],
+    thresholds:{top:160,bottom:60},
+    tip:'tipCurl'
+  }
+};
+
+/* ============ Utilities ============ */
+function deg(a,b){return Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI}
+function angle3(p1,v,p2){if(dist(p1,v)===0||dist(p2,v)===0)return NaN;let a=deg(v,p1)-deg(v,p2);a=Math.abs(a);if(a>180)a=360-a;return a}
+function clamp(n,min,max){return Math.max(min,Math.min(max,n))}
+function avg(a,b){return {x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function now(){return Date.now()}
+function fmtTime(ms){const m=Math.floor(ms/60000);const s=Math.floor((ms%60000)/1000);return m+'m'+(s<10?'0':'')+s+'s'}
+function getToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+
+/* ============ Storage ============ */
+function loadHistory(){try{const h=JSON.parse(storage.getItem('gwf_history')||'[]');return Array.isArray(h)?h.filter(r=>r&&Object.hasOwn(EXERCISES,r.exercise)&&['reps','sets','duration'].every(k=>Number.isFinite(r[k])&&r[k]>=0)&&typeof r.date==='string'):[]}catch(e){return []}}
+function saveHistory(h){storage.setItem('gwf_history',JSON.stringify(h))}
+function loadUser(){try{return JSON.parse(storage.getItem('gwf_user')||'null')}catch(e){return null}}
+function saveUser(u){storage.setItem('gwf_user',JSON.stringify(u));state.user=u}
+function loadPlan(){const p=storage.getItem('gwf_plan')||'free';const left=parseInt(storage.getItem('gwf_workouts_left')||'3',10);state.plan=p;state.workoutsLeft=Number.isFinite(left)&&left>=0?left:3;return p}
+function savePlan(p,left){storage.setItem('gwf_plan',p);storage.setItem('gwf_workouts_left',String(left));state.plan=p;state.workoutsLeft=left}
+function recordWorkout(ex,reps,sets,dur){const h=loadHistory();h.push({date:getToday(),exercise:ex,reps,sets,duration:dur,timestamp:now()});saveHistory(h.slice(-200))}
+function getTodayStats(){const h=loadHistory();const today=getToday();return h.filter(r=>r.date===today).reduce((a,r)=>({reps:a.reps+r.reps,sets:a.sets+r.sets,dur:a.dur+r.duration,count:a.count+1}),{reps:0,sets:0,dur:0,count:0})}
+function clearHistory(){storage.removeItem('gwf_history');renderStats()}
+
+/* ============ Paywall ============ */
+function canWorkout(){if(state.plan==='pro')return true;if(state.workoutsLeft>0)return true;return false}
+function useWorkout(){if(state.plan==='pro')return;if(state.workoutsLeft>0){state.workoutsLeft--;savePlan(state.plan,state.workoutsLeft)}else{showPaywall()}}
+function showPaywall(){toggleModal('paywall-modal',true)}
+
+/* ============ Supabase Auth (placeholder) ============ */
+const SUPABASE_URL='https://placeholder.supabase.co';
+const SUPABASE_KEY='eyJplaceholder';
+async function sbLogin(email,password){
+  // Placeholder: in production, use createClient(SUPABASE_URL,SUPABASE_KEY).auth.signInWithPassword({email,password})
+  console.log('Supabase login placeholder',email);
+  const user={id:'u_'+Math.random().toString(36).slice(2),email,plan:state.plan};
+  saveUser(user);renderAuth();return user;
+}
+async function sbSignup(email,password){
+  console.log('Supabase signup placeholder',email);
+  const user={id:'u_'+Math.random().toString(36).slice(2),email,plan:state.plan};
+  saveUser(user);renderAuth();return user;
+}
+function sbLogout(){saveUser(null);state.plan='free';state.workoutsLeft=3;savePlan('free',3);renderAuth()}
+function renderAuth(){
+  const u=state.user;
+  document.getElementById('auth-guest').style.display=u?'none':'block';
+  document.getElementById('auth-user').style.display=u?'block':'none';
+  if(u){
+    document.getElementById('user-email').textContent=u.email;
+    document.getElementById('user-plan').textContent=t(state.plan);
+    document.getElementById('user-left').textContent=state.workoutsLeft;
+  }
+}
+
+/* ============ Stripe (placeholder) ============ */
+const STRIPE_PK='pk_test_placeholder';
+function stripeCheckout(){
+  // Placeholder: in production, use Stripe(STRIPE_PK).redirectToCheckout({...})
+  console.log('Stripe checkout placeholder');
+  alert('Stripe checkout would open here. This is a demo.');
+  // Simulate success
+  state.plan='pro';state.workoutsLeft=9999;savePlan('pro',9999);renderAuth();toggleModal('paywall-modal',false);
+}
+
+/* ============ UI Helpers ============ */
+function toggleModal(id,show){document.getElementById(id).classList.toggle('open',show)}
+function setExercise(ex){if(!Object.hasOwn(EXERCISES,ex))return;saveSession();state.exercise=ex;state.reps=0;state.sets=0;state.repState='ready';state.status='idle';state.startTime=null;state.todayStart=now();lastRepTime=0;lastFormSeverity='good';document.getElementById('rep-pill').textContent='0';renderExSelector();renderFeedback();renderStats()}
+function renderFeedback(text,cls){
+  const el=document.getElementById('feedback');
+  if(text){el.textContent=text;el.className='hud-panel feedback '+(cls||'')}else{
+    el.textContent=t('feedbackStart');el.className='hud-panel feedback';
+  }
+}
+function renderStats(){
+  const s=getTodayStats();
+  document.getElementById('today-reps').textContent=s.reps;
+  document.getElementById('today-sets').textContent=s.sets;
+  document.getElementById('today-time').textContent=(s.dur?fmtTime(s.dur):'0m');
+  document.getElementById('total-workouts').textContent=s.count;
+  const list=document.getElementById('stats-content');
+  const h=loadHistory().slice(-8).reverse();
+  list.innerHTML=h.length?h.map(r=>`<div class="history-item"><span>${t(r.exercise)||r.exercise}</span><span class="stat-val">${r.reps}r / ${r.sets}s</span></div>`).join(''):'<div style="font-size:11px;color:rgba(255,255,255,.4)">No history</div>';
+}
+
+/* ============ Camera ============ */
+const video=document.getElementById('cam');
+const canvas=document.getElementById('overlay');
+const ctx=canvas.getContext('2d');
+async function initCamera(){
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:false});
+    video.srcObject=stream;
+    await new Promise(r=>{video.onloadedmetadata=()=>r()});
+    await video.play();
+    canvas.width=video.videoWidth||640;canvas.height=video.videoHeight||480;
+    state.camReady=true;
+    document.getElementById('start-overlay').classList.add('hidden');
+    return true;
+  }catch(e){if(video.srcObject)video.srcObject.getTracks().forEach(t=>t.stop());state.camReady=false;alert('Camera unavailable. Check camera permission and try again.');return false;}
+}
+
+/* ============ Model ============ */
+async function initModel(){
+  const status=document.getElementById('status-text');
+  status.innerHTML=t('loading')+'<span class="loading-dots"></span>';
+  try{
+    await tf.ready();
+    const detectorConfig={modelType:poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING};
+    state.detector=await poseDetection.createDetector(poseDetection.SupportedModels.MoveNet,detectorConfig);
+    status.innerHTML='<span>●</span> '+t('feedbackStart');
+    detectLoop();
+  }catch(e){console.error(e);status.textContent='AI load failed';}
+}
+
+/* ============ Detection Loop ============ */
+let lastTime=0;
+async function detectLoop(){
+  if(!state.detector||!state.camReady){requestAnimationFrame(detectLoop);return}
+  let poses;try{poses=await state.detector.estimatePoses(video)}catch(e){renderFeedback('Pose estimate unavailable');requestAnimationFrame(detectLoop);return}
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(poses.length>0){
+    const kp=poses[0].keypoints;
+    if(state.showSkeleton) drawSkeleton(kp);
+    analyze(kp);
+  }else{
+    resetTracking();renderFeedback('No body detected');
+  }
+  requestAnimationFrame(detectLoop);
+}
+function drawSkeleton(kp){
+  const connections=[['left_shoulder','right_shoulder'],['left_shoulder','left_elbow'],['right_shoulder','right_elbow'],['left_elbow','left_wrist'],['right_elbow','right_wrist'],['left_shoulder','left_hip'],['right_shoulder','right_hip'],['left_hip','right_hip'],['left_hip','left_knee'],['right_hip','right_knee'],['left_knee','left_ankle'],['right_knee','right_ankle']];
+  const byName={};kp.forEach(p=>byName[p.name]=p);
+  ctx.strokeStyle='rgba(0,212,170,.5)';ctx.lineWidth=2;
+  connections.forEach(([a,b])=>{const pa=byName[a],pb=byName[b];if(pa&&pb&&pa.score>.3&&pb.score>.3){ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);ctx.stroke()}});
+  kp.forEach(p=>{if(p.score>.3){ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fillStyle='#F97316';ctx.fill()}});
+}
+
+/* ============ Form Analysis ============ */
+function resetTracking(){state.repState='ready';state.startTime=null;state.status='idle'}
+function analyze(kp){
+  const byName={};kp.forEach(p=>byName[p.name]=p);
+  const ex=EXERCISES[state.exercise];
+  const angles={};
+  let hasAll=true;
+  (ex.angles||[]).forEach(a=>{
+    const pts=a.pts.map(n=>byName[n]).filter(Boolean);
+    if(pts.length===3&&pts.every(p=>p.score>.3&&Number.isFinite(p.x)&&Number.isFinite(p.y))){angles[a.name]=a.derived?Math.abs(Math.atan2(pts[0].x-pts[1].x,pts[1].y-pts[0].y)*180/Math.PI):angle3(pts[0],pts[1],pts[2])}else{hasAll=false}
+  });
+  if(!hasAll||Object.values(angles).some(v=>!Number.isFinite(v))){resetTracking();renderFeedback('Position body in frame');return}
+  state.angleCache=angles;
+  let overall='good';let tip='';
+  let details=[];
+  (ex.angles||[]).forEach(a=>{
+    const v=angles[a.name];if(v==null)return;
+    const [min,max]=a.ideal;
+    const margin=(max-min)*.35;
+    if(v>=min&&v<=max){details.push({name:a.name,val:v,ok:'good'})}
+    else if(v>=min-margin&&v<=max+margin){details.push({name:a.name,val:v,ok:'warn'});if(overall==='good')overall='warn'}
+    else {details.push({name:a.name,val:v,ok:'bad'});overall='bad'}
+  });
+  tip=t(ex.tip);
+  const cls=overall==='good'?'good':overall==='warn'?'warn':'bad';
+  const text=(overall==='good'?t('formGood'):overall==='warn'?t('formWarn'):t('formBad'))+' — '+tip;
+  renderFeedback(text,cls);
+  if(overall==='bad'&&lastFormSeverity!=='bad'){playSound('formBad');}
+  lastFormSeverity=overall;
+  // Rep counting
+  countRep(angles,ex);
+}
+
+/* ============ Rep Counter ============ */
+let lastRepTime=0;
+let lastFormSeverity='good';
+function countRep(angles,ex){
+  if(!state.workoutActive)return;
+  const exName=state.exercise;
+  if(exName==='plank'){countPlank(angles,ex);return}
+  const knee=exName==='deadlift'?angles.hipAngle:(angles.kneeAngle??angles.elbowAngle??angles.hipAngle);
+  if(!Number.isFinite(knee))return;
+  const {top,bottom}=ex.thresholds;
+  const rs=state.repState;
+  if(rs==='ready'&&knee>top){state.repState='top';return}
+  if(rs==='top'&&knee<bottom){state.repState='bottom';state.status='down'}
+  else if(rs==='bottom'&&knee>top){state.repState='top';state.status='up';state.reps++;lastRepTime=now();document.getElementById('rep-pill').textContent=state.reps;triggerFlash()}
+  // Set detection: if rest > 3s after reps, count as set
+  if(state.reps>0&&now()-lastRepTime>3000&&state.repState==='top'&&state.status!=='rest'){state.sets++;state.status='rest';playSound('setComplete');saveSession();state.reps=0;document.getElementById('rep-pill').textContent=0}
+}
+function countPlank(angles,ex){
+  const hip=angles.hipAngle;if(hip==null)return;
+  const good=hip>=160;
+  if(good&&state.status!=='hold'){state.status='hold';state.startTime=state.startTime||now()}
+  if(!good&&state.status==='hold'){const dur=now()-(state.startTime||now());if(dur>5000){state.reps++;state.sets++;document.getElementById('rep-pill').textContent=state.reps;saveSession();state.reps=0}state.status='idle';state.startTime=null}
+  if(good&&state.startTime){const sec=Math.floor((now()-state.startTime)/1000);document.getElementById('rep-pill').textContent=sec+'s'}
+}
+function playSound(name){if(window.WorkoutCues){var c=WorkoutCues.cueFor(name);if(c)WorkoutCues.playCue(c);var hp=WorkoutCues.hapticPattern(name);if(hp&&hp.length&&typeof navigator!="undefined"&&navigator.vibrate)navigator.vibrate(hp);}}
+function triggerFlash(){
+  const el=document.getElementById('rep-pill');el.style.transform='scale(1.3)';setTimeout(()=>el.style.transform='scale(1)',150);
+  playSound('repCounted');
+}
+function saveSession(){
+  if(!state.workoutActive)return;
+  const dur=now()-(state.todayStart||now());
+  if(state.reps<=0)return;
+  recordWorkout(state.exercise,state.reps,1,dur);
+  state.reps=0;state.todayStart=now();
+  renderStats();
+}
+
+/* ============ Workout lifecycle ============ */
+function startWorkout(){
+  if(state.workoutActive)return true;
+  if(!isDemo&&!canWorkout()){showPaywall();return}
+  if(!isDemo)useWorkout();
+  state.workoutActive=true;state.todayStart=now();state.reps=0;state.sets=0;state.repState='ready';state.status='idle';
+  document.getElementById('rep-pill').textContent='0';return true;
+}
+
+/* ============ Events ============ */
+document.getElementById('btn-start').addEventListener('click',async()=>{
+  if(!isDemo&&!canWorkout()){showPaywall();return}
+  const btn=document.getElementById('btn-start');btn.disabled=true;
+  try{if(isDemo){startWorkout();document.getElementById('start-overlay').classList.add('hidden')}else if(await initCamera()){startWorkout();await initModel()}}finally{btn.disabled=false}
+});
+document.getElementById('btn-stats').addEventListener('click',()=>{state.statsOpen=!state.statsOpen;document.getElementById('stats-panel').classList.toggle('open',state.statsOpen);renderStats()});
+document.getElementById('btn-auth').addEventListener('click',()=>{renderAuth();toggleModal('auth-modal',true)});
+document.getElementById('btn-lang').addEventListener('click',()=>toggleModal('lang-modal',true));
+document.getElementById('btn-login').addEventListener('click',()=>{const e=document.getElementById('auth-email').value,p=document.getElementById('auth-pass').value;if(e&&p)sbLogin(e,p)});
+document.getElementById('btn-signup').addEventListener('click',()=>{const e=document.getElementById('auth-email').value,p=document.getElementById('auth-pass').value;if(e&&p)sbSignup(e,p)});
+document.getElementById('btn-logout').addEventListener('click',sbLogout);
+document.getElementById('btn-stripe').addEventListener('click',stripeCheckout);
+document.getElementById('btn-paywall-close').addEventListener('click',()=>toggleModal('paywall-modal',false));
+document.getElementById('btn-clear-history').addEventListener('click',clearHistory);
+document.getElementById('btn-legal-close').addEventListener('click',()=>toggleModal('legal-modal',false));
+document.getElementById('gdpr-accept').addEventListener('click',()=>{storage.setItem('gwf_gdpr','1');document.getElementById('gdpr-bar').classList.remove('open')});
+// Close modals on background click
+['auth-modal','paywall-modal','lang-modal','legal-modal'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',e=>{if(e.target.id===id)toggleModal(id,false)});
+});
+// Legal link
+document.addEventListener('click',e=>{if(e.target.id==='link-legal'){e.preventDefault();toggleModal('legal-modal',true)}});
+
+/* ============ Init ============ */
+const savedLocale=storage.getItem('gwf_locale')||navigator.language.slice(0,2);
+if(I18N[savedLocale])locale=savedLocale;
+state.user=loadUser();loadPlan();renderUI();renderStats();
+if(!storage.getItem('gwf_gdpr'))document.getElementById('gdpr-bar').classList.add('open');
+
+if(isDemo){
+  document.getElementById('start-desc').textContent='Simulated angles and counts. General wellness estimates; not medical advice.';
+  document.getElementById('btn-start').textContent='Start demo';
+  const controls=document.createElement('div');controls.className='demo-controls';
+  [['demo-top','Top / extended',175],['demo-bottom','Bottom / bent',45],['demo-rest','Finish set',null]].forEach(([id,label,value])=>{
+    const b=document.createElement('button');b.id=id;b.textContent=label;
+    b.addEventListener('click',()=>{if(!state.workoutActive)return;const ex=EXERCISES[state.exercise];
+      if(value===null){if(state.exercise==='plank'){state.startTime=now()-6000;countRep({hipAngle:150},ex)}else{lastRepTime=now()-3100;countRep({kneeAngle:175,hipAngle:175,elbowAngle:175},ex)}}
+      else countRep({kneeAngle:value,hipAngle:value,elbowAngle:value},ex);
+      renderFeedback('Simulated angle: '+(value??'rest'),'warn');});controls.appendChild(b);
+  });document.getElementById('app').appendChild(controls);
+}
+/* PWA SW */
+if(!isDemo&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+})();
+</script>
+</body>
+</html>

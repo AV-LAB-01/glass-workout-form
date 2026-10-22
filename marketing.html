@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0985K3ZXDR"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-0985K3ZXDR');</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="AI workout form coach for Meta Ray-Ban smart glasses. Real-time squat, deadlift, push-up, plank, lunge and curl feedback with rep counting.">
+<meta name="keywords" content="smart glasses workout,AI fitness coach,Meta Ray-Ban,pose detection,workout form,wearable fitness">
+<meta property="og:title" content="Glass Workout Form — AI Pose Coach for Smart Glasses">
+<meta property="og:description" content="Real-time exercise form correction on your smart glasses HUD. $0.99/mo after 3 free workouts.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aeternusvita.io/wearables/workout-form">
+<meta property="og:image" content="https://aeternusvita.io/wearables/workout-form/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.json">
+<title>Glass Workout Form — AI Pose Coach for Smart Glasses</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:#000;color:#fff;line-height:1.6}
+.container{max-width:980px;margin:0 auto;padding:0 24px}
+a{color:#F97316;text-decoration:none}
+/* Nav */
+nav{padding:18px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222}
+.logo{font-weight:800;font-size:18px;color:#F97316;letter-spacing:.5px}
+.nav-links{display:flex;gap:24px;font-size:14px}
+.nav-links a{color:rgba(255,255,255,.7)}
+.nav-links a:hover{color:#fff}
+/* Hero */
+.hero{padding:72px 0 56px;text-align:center;background:linear-gradient(180deg,rgba(249,115,22,.15),transparent 72%)}
+.hero h1{font-size:42px;font-weight:800;line-height:1.15;margin-bottom:16px}
+.hero h1 span{color:#F97316}
+.hero p{font-size:18px;color:rgba(255,255,255,.65);max-width:560px;margin:0 auto 28px}
+.cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;padding:14px 28px;border-radius:10px;font-size:15px;font-weight:700;border:none;cursor:pointer}
+.btn-primary{background:#F97316;color:#000}
+.btn-secondary{background:rgba(255,255,255,.1);color:#fff}
+.price-tag{margin-top:18px;font-size:13px;color:rgba(255,255,255,.5)}
+/* Features */
+.features{padding:56px 0;border-top:1px solid #111}
+.features h2{text-align:center;font-size:28px;margin-bottom:40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.card{background:#0a0a0a;border:1px solid #1a1a1a;border-radius:14px;padding:24px}
+.card-icon{font-size:28px;margin-bottom:10px}
+.card h3{font-size:16px;margin-bottom:6px}
+.card p{font-size:14px;color:rgba(255,255,255,.55)}
+/* How it works */
+.how{padding:56px 0;border-top:1px solid #111}
+.how h2{text-align:center;font-size:28px;margin-bottom:40px}
+.steps{display:flex;gap:24px;justify-content:center;flex-wrap:wrap}
+.step{text-align:center;max-width:220px}
+.step-num{width:40px;height:40px;border-radius:50%;background:#F97316;color:#000;display:flex;align-items:center;justify-content:center;font-weight:800;margin:0 auto 12px}
+.step h4{font-size:15px;margin-bottom:6px}
+.step p{font-size:13px;color:rgba(255,255,255,.55)}
+/* Exercises */
+.exercises{padding:56px 0;border-top:1px solid #111}
+.exercises h2{text-align:center;font-size:28px;margin-bottom:32px}
+.ex-tags{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ex-tag{background:#111;border:1px solid #222;padding:8px 16px;border-radius:20px;font-size:14px}
+.ex-tag strong{color:#F97316}
+/* Pricing */
+.pricing{padding:56px 0;border-top:1px solid #111;text-align:center}
+.pricing h2{font-size:28px;margin-bottom:10px}
+.pricing>p{color:rgba(255,255,255,.55);margin-bottom:28px}
+.pricing-card{background:#0a0a0a;border:1px solid #1a1a1a;border-radius:16px;padding:32px;max-width:340px;margin:0 auto}
+.pricing-card .price{font-size:36px;font-weight:800;color:#F97316}
+.pricing-card .price span{font-size:14px;color:rgba(255,255,255,.5);font-weight:500}
+.pricing-card ul{list-style:none;text-align:left;margin:20px 0;font-size:14px;color:rgba(255,255,255,.7)}
+.pricing-card li{padding:6px 0;border-bottom:1px solid #161616}
+.pricing-card li:last-child{border-bottom:none}
+/* FAQ */
+.faq{padding:56px 0;border-top:1px solid #111}
+.faq h2{text-align:center;font-size:28px;margin-bottom:32px}
+.qa{max-width:640px;margin:0 auto}
+.qa details{background:#0a0a0a;border:1px solid #1a1a1a;border-radius:10px;padding:14px 18px;margin-bottom:10px}
+.qa summary{font-weight:700;font-size:14px;cursor:pointer}
+.qa p{font-size:13px;color:rgba(255,255,255,.6);margin-top:8px}
+/* Footer */
+footer{padding:40px 0;border-top:1px solid #111;text-align:center;font-size:13px;color:rgba(255,255,255,.4)}
+footer a{color:rgba(255,255,255,.55)}
+@media(max-width:640px){
+  .hero h1{font-size:30px}
+  .hero p{font-size:16px}
+  .nav-links{display:none}
+}
+</style>
+</head>
+<body>
+<nav><div class="container" style="display:flex;justify-content:space-between;align-items:center;width:100%"><div class="logo">AeternusVita</div><div class="nav-links"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="index.html">Open App</a></div></div></nav>
+
+<section class="hero">
+  <div class="container">
+    <h1>Your AI Spotter.<br><span>On Your Glasses.</span></h1>
+    <p>Real-time pose detection and form feedback for squat, deadlift, push-up, plank, lunge, and curl — right in your Meta Ray-Ban HUD.</p>
+    <div class="cta-row">
+      <a href="index.html" class="btn btn-primary">Start Free Workout</a>
+      <a href="#features" class="btn btn-secondary">See How It Works</a>
+    </div>
+    <div class="price-tag">3 free workouts • Then $0.99/mo</div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="container">
+    <h2>Why Glass Workout Form</h2>
+    <div class="grid">
+      <div class="card"><div class="card-icon">🎯</div><h3>Real-Time Feedback</h3><p>Green, yellow, red HUD overlay tells you instantly if your form is good, needs adjustment, or is unsafe.</p></div>
+      <div class="card"><div class="card-icon">🦴</div><h3>Pose Detection</h3><p>TensorFlow.js MoveNet runs locally on-device. No video leaves your glasses or phone.</p></div>
+      <div class="card"><div class="card-icon">🔁</div><h3>Rep Counter</h3><p>Smart state machines count reps and sets automatically so you can focus on the lift.</p></div>
+      <div class="card"><div class="card-icon">📊</div><h3>Workout History</h3><p>Track reps, sets, and duration over time. All stored locally with optional cloud sync.</p></div>
+      <div class="card"><div class="card-icon">🌍</div><h3>10 Languages</h3><p>Built-in i18n for English, Spanish, French, German, Italian, Portuguese, Chinese, Japanese, Korean, and Arabic.</p></div>
+      <div class="card"><div class="card-icon">📡</div><h3>Works Offline</h3><p>PWA service worker caches the app. Use it in the gym with spotty Wi-Fi or no signal at all.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="how">
+  <div class="container">
+    <h2>How It Works</h2>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h4>Select Exercise</h4><p>Pick squat, deadlift, push-up, plank, lunge, or curl from the HUD chip bar.</p></div>
+      <div class="step"><div class="step-num">2</div><h4>Position Camera</h4><p>Your phone or glasses camera sees your body. MoveNet detects 17 keypoints in real time.</p></div>
+      <div class="step"><div class="step-num">3</div><h4>Lift & Learn</h4><p>Follow the color-coded feedback and tip text to perfect your form rep by rep.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="exercises">
+  <div class="container">
+    <h2>Supported Exercises</h2>
+    <div class="ex-tags">
+      <div class="ex-tag"><strong>Squat</strong> — knee & hip angles</div>
+      <div class="ex-tag"><strong>Deadlift</strong> — back & hip angles</div>
+      <div class="ex-tag"><strong>Push-up</strong> — elbow & core angles</div>
+      <div class="ex-tag"><strong>Plank</strong> — hip & shoulder hold</div>
+      <div class="ex-tag"><strong>Lunge</strong> — front knee alignment</div>
+      <div class="ex-tag"><strong>Curl</strong> — elbow & shoulder stability</div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <div class="container">
+    <h2>Simple Pricing</h2>
+    <p>Start free. Upgrade when you are ready.</p>
+    <div class="pricing-card">
+      <div class="price">$0.99<span>/mo</span></div>
+      <ul>
+        <li>✓ 3 free workouts to try</li>
+        <li>✓ Unlimited AI form analysis</li>
+        <li>✓ All 6 exercises</li>
+        <li>✓ Rep & set counting</li>
+        <li>✓ Workout history</li>
+        <li>✓ Offline mode</li>
+        <li>✓ 10 language support</li>
+      </ul>
+      <a href="index.html" class="btn btn-primary" style="width:100%">Get Started</a>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="container">
+    <h2>Frequently Asked</h2>
+    <div class="qa">
+      <details><summary>Does this work on Meta Ray-Ban?</summary><p>Yes. The app is built for a 600x600 HUD viewport and tested in Chrome-based smart glass browsers. It also works on any mobile browser as a fallback.</p></details>
+      <details><summary>Is my video sent to the cloud?</summary><p>No. Pose detection runs entirely in your browser using TensorFlow.js. No video or biometric data is uploaded.</p></details>
+      <details><summary>Can I use this offline?</summary><p>Yes. Once loaded, the PWA service worker caches core assets. You do need an internet connection for the initial load of the TF.js model from CDN.</p></details>
+      <details><summary>What happens after 3 free workouts?</summary><p>You will see a paywall to upgrade to Pro for $0.99/month. This unlocks unlimited workouts.</p></details>
+      <details><summary>How accurate is the form feedback?</summary><p>It is accurate for standard camera angles (front or side). For best results, position your full body in frame and ensure good lighting.</p></details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>© 2026 AeternusVita. <a href="index.html">Open App</a> • <a href="#" onclick="document.getElementById('legal').showModal();return false">Privacy & Terms</a></p>
+  </div>
+</footer>
+
+<dialog id="legal" style="background:#111;color:#fff;border:1px solid #333;border-radius:12px;padding:24px;max-width:520px">
+  <h3 style="color:#F97316;margin-bottom:12px">Legal & Privacy</h3>
+  <p style="font-size:13px;color:rgba(255,255,255,.7);line-height:1.6">
+    <strong>Privacy Policy</strong><br>Glass Workout Form processes pose data locally. No video is uploaded. Workout stats are stored in localStorage and optionally synced to your account.<br><br>
+    <strong>Terms of Service</strong><br>This app provides form feedback for informational purposes only. Consult a certified trainer before starting new exercise programs. Use at your own risk.<br><br>
+    <strong>GDPR</strong><br>You have the right to access, rectify, and erase your data. Use "Clear History" in the app to delete local records.
+  </p>
+  <button onclick="document.getElementById('legal').close()" class="btn btn-secondary" style="margin-top:14px">Close</button>
+</dialog>
+
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+</body>
+</html>
