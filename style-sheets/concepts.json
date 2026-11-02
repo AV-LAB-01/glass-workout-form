@@ -1,0 +1,47 @@
+{
+ "HERO": "a simple stick figure glyph with a highlighted joint dot",
+ "items": [
+  {
+   "id": "ui-stick-figure",
+   "group": "ui",
+   "w": 1024,
+   "h": 1024,
+   "prompt": "The stick figure glyph, good form. Glanceable orange-accent HUD over real life, calm and sparse, one idea per card; minimal monochrome HUD: white text and luminous orange line glyphs on a dark translucent panel, 2 px strokes and large shapes that read at arm's length on a 600×600 additive glasses display, floating over the wearer's real first-person view. Single subject centred on a plain black background, palette panel #0F172A, text #FFFFFF, orange #F97316, dim #64748B. Lighting: natural light of the real scene, HUD self-lit with a faint glow. 1024×1024. For the Workout Form P0 build, ui set."
+  },
+  {
+   "id": "ui-cues",
+   "group": "ui",
+   "w": 1344,
+   "h": 768,
+   "prompt": "Cue glyph set: knee, back, depth, tempo. Glanceable orange-accent HUD over real life, calm and sparse, one idea per card; minimal monochrome HUD: white text and luminous orange line glyphs on a dark translucent panel, 2 px strokes and large shapes that read at arm's length on a 600×600 additive glasses display, floating over the wearer's real first-person view. Full-bleed composition, palette panel #0F172A, text #FFFFFF, orange #F97316, dim #64748B. Lighting: natural light of the real scene, HUD self-lit with a faint glow. 1344×768. For the Workout Form P0 build, ui set."
+  },
+  {
+   "id": "ui-exercise-list",
+   "group": "ui",
+   "w": 1024,
+   "h": 1024,
+   "prompt": "Six exercise line icons. Glanceable orange-accent HUD over real life, calm and sparse, one idea per card; minimal monochrome HUD: white text and luminous orange line glyphs on a dark translucent panel, 2 px strokes and large shapes that read at arm's length on a 600×600 additive glasses display, floating over the wearer's real first-person view. Single subject centred on a plain black background, palette panel #0F172A, text #FFFFFF, orange #F97316, dim #64748B. Lighting: natural light of the real scene, HUD self-lit with a faint glow. 1024×1024. For the Workout Form P0 build, ui set."
+  },
+  {
+   "id": "ui-rep-count",
+   "group": "ui",
+   "w": 1024,
+   "h": 1024,
+   "prompt": "Rep count number glyph. Glanceable orange-accent HUD over real life, calm and sparse, one idea per card; minimal monochrome HUD: white text and luminous orange line glyphs on a dark translucent panel, 2 px strokes and large shapes that read at arm's length on a 600×600 additive glasses display, floating over the wearer's real first-person view. Single subject centred on a plain black background, palette panel #0F172A, text #FFFFFF, orange #F97316, dim #64748B. Lighting: natural light of the real scene, HUD self-lit with a faint glow. 1024×1024. For the Workout Form P0 build, ui set."
+  },
+  {
+   "id": "store-lifestyle",
+   "group": "store",
+   "w": 768,
+   "h": 1344,
+   "prompt": "Person mid-lunge in a living room wearing glasses. Glanceable orange-accent HUD over real life, calm and sparse, one idea per card; minimal monochrome HUD: white text and luminous orange line glyphs on a dark translucent panel, 2 px strokes and large shapes that read at arm's length on a 600×600 additive glasses display, floating over the wearer's real first-person view. Full-bleed composition, palette panel #0F172A, text #FFFFFF, orange #F97316, dim #64748B. Lighting: natural light of the real scene, HUD self-lit with a faint glow. 768×1344. For the Workout Form P0 build, store set."
+  },
+  {
+   "id": "ui-on-device",
+   "group": "ui",
+   "w": 1024,
+   "h": 1024,
+   "prompt": "On-device privacy glyph. Glanceable orange-accent HUD over real life, calm and sparse, one idea per card; minimal monochrome HUD: white text and luminous orange line glyphs on a dark translucent panel, 2 px strokes and large shapes that read at arm's length on a 600×600 additive glasses display, floating over the wearer's real first-person view. Single subject centred on a plain black background, palette panel #0F172A, text #FFFFFF, orange #F97316, dim #64748B. Lighting: natural light of the real scene, HUD self-lit with a faint glow. 1024×1024. For the Workout Form P0 build, ui set."
+  }
+ ]
+}

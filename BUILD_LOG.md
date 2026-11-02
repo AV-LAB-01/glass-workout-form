@@ -6,3 +6,7 @@
 - Fixed lost set reps, cumulative history totals, deadlift primary angle, initial-position gating, exercise switching, plank history, tracking gaps, back tilt measurement and invalid/browser-blocked storage.
 - Added Node VM regression coverage for the real inline app, demo control handlers and built page resources.
 - PRD.md is absent; reviewed SOUL.md instead. Real phone/glasses rendering, camera/model accuracy, auth/payment placeholders and service-worker browser lifecycle remain unverified. Live pose inference still requires existing CDN/model downloads; demo uses no external scripts.
+
+## 2026-11-02 — re-verify (claude, light pass)
+- Verified: `npm test` (node --test) -> 18/18 pass. Nothing failing; no code changes.
+- Committed hub-generated AGENTS.md / AUTOPILOT-HANDOFF.md / source-of-truth.htm / style-sheets/ that were untracked. Not pushed.
