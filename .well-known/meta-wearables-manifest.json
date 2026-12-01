@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "Glass Workout Form",
+  "description": "Real-time AI workout form checker for Meta Ray-Ban smart glasses. Squat, deadlift, push-up, plank, lunge, curl with rep counting and HUD feedback.",
+  "appearance": {
+    "theme_color": "#F97316",
+    "icon": {
+      "src": "icon-192.png",
+      "type": "monochrome"
+    }
+  }
+}
